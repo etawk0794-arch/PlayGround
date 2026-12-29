@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>ORRERY — Gravity Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Orrery home"><span class="brand-mark"><i></i><i></i><i></i></span><span class="brand-name">ORRERY<span class="brand-dot">.</span></span><span class="brand-divider"></span><span class="brand-sub">GRAVITY LAB</span></a>
+      <div class="scene-title"><span class="live-dot"></span><span id="sceneName">SOL SYSTEM</span><span class="scene-sep">/</span><span class="scene-state" id="sceneState">LIVE SIMULATION</span></div>
+      <div class="top-actions"><button class="icon-button" id="helpBtn" title="Controls & help">?</button><button class="icon-button" id="resetBtn" title="Reset simulation">↺</button><button class="save-button" id="saveBtn"><span>↥</span> SAVE SCENE</button><button class="menu-button" id="mobilePanelBtn" aria-label="Toggle inspector">☷</button></div>
+    </header>
+    <section class="workspace">
+      <nav class="toolrail" aria-label="Simulation tools">
+        <div class="rail-group">
+          <button class="tool-button active" data-tool="select" title="Select / move (V)"><span class="tool-icon">⌖</span><small>SELECT</small></button>
+          <button class="tool-button" data-tool="add" title="Add a celestial body (A)"><span class="tool-icon">＋</span><small>ADD BODY</small></button>
+          <button class="tool-button" data-tool="force" title="Drag to apply force (F)"><span class="tool-icon">↗</span><small>FORCE</small></button>
+          <button class="tool-button" data-tool="laser" title="Fire a heat beam (L)"><span class="tool-icon">⌁</span><small>LASER</small></button>
+          <button class="tool-button" data-tool="explode" title="Trigger an explosion (X)"><span class="tool-icon">✳</span><small>EXPLODE</small></button>
+        </div>
+        <div class="rail-bottom"><button class="tool-button" id="chartToggle" title="Toggle system chart"><span class="tool-icon">▥</span><small>CHART</small></button><button class="tool-button" id="orbitToggle" title="Toggle orbital trails"><span class="tool-icon">◌</span><small>ORBITS</small></button><div class="rail-version">v1.0<br>BUILD 26</div></div>
+      </nav>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="universe" aria-label="Interactive gravity sandbox"></canvas>
+        <div class="stage-vignette"></div>
+        <div class="stage-top-left"><span class="eyebrow">CURRENT SYSTEM</span><div class="stage-system-name" id="stageSceneName">The Solar System</div><div class="stage-meta"><span id="bodyCount">06 BODIES</span><span class="meta-dot"></span><span id="simDate">DAY 001</span></div></div>
+        <div class="stage-top-right"><div class="coordinate-readout"><span class="readout-label">SIMULATION SCALE</span><span id="scaleReadout">1.00 AU <em>/ 240 px</em></span></div><button class="view-button" id="centerView" title="Center the system">◎ <span>FRAME SYSTEM</span></button></div>
+        <div class="object-tooltip" id="objectTooltip"></div>
+        <div class="chart-card hidden" id="chartCard"><div class="chart-head"><div><span class="eyebrow">SYSTEM ANALYTICS</span><h3>Mass distribution</h3></div><button id="closeChart" class="close-small">×</button></div><div id="chartContent"></div><div class="chart-foot">Relative mass · log scale</div></div>
+        <div class="add-hint hidden" id="addHint"><span>＋</span><b>PLACE A BODY</b><i>Click anywhere in space</i></div>
+        <div class="toast" id="toast"></div>
+        <div class="zoom-controls"><button id="zoomIn" aria-label="Zoom in">+</button><span id="zoomValue">100%</span><button id="zoomOut" aria-label="Zoom out">−</button></div>
+        <div class="timebar">
+          <div class="time-controls"><button class="play-button" id="playPause" aria-label="Pause simulation">Ⅱ</button><button class="step-button" id="stepBack" title="Step back">‹</button><button class="step-button" id="stepForward" title="Advance one step">›</button><span class="time-divider"></span><div class="speed-control"><span class="speed-label">TIME</span><button class="speed-value" id="speedButton">1×</button><span class="speed-caption" id="speedCaption">REAL TIME</span></div></div>
+          <div class="timeline"><div class="timeline-labels"><span>NOW</span><span id="elapsedTime">0.0 YEARS</span></div><input id="timeSlider" type="range" min="0" max="100" value="0" aria-label="Simulation time speed"></div>
+          <div class="time-status"><span class="status-pulse"></span><span id="runState">RUNNING</span></div>
+        </div>
+      </div>
+      <aside class="inspector" id="inspector">
+        <div class="panel-heading"><div><span class="eyebrow">SCENE BUILDER</span><h2>Universe</h2></div><button class="panel-more" id="sceneMenu" title="Scene options">···</button></div>
+        <div class="preset-wrap"><label class="field-label" for="presetSelect">START FROM A SCENE</label><div class="select-wrap"><select id="presetSelect"><option value="solar">Solar system</option><option value="binary">Binary stars</option><option value="earth-moon">Earth &amp; Moon</option><option value="asteroids">Asteroid field</option><option value="collision">Impact experiment</option></select><span>⌄</span></div></div>
+        <div class="panel-rule"></div>
+        <div class="object-heading"><div><span class="field-label">SELECTED BODY</span><div class="selected-name-row"><span class="selected-orb" id="selectedOrb"></span><strong id="selectedName">Earth</strong><span class="type-badge" id="selectedType">PLANET</span></div></div><button class="trash-button" id="deleteBody" title="Delete selected body">⌫</button></div>
+        <div class="inspector-scroll" id="inspectorContent">
+          <div class="empty-inspector hidden" id="emptyInspector"><span>◎</span><b>Nothing selected</b><p>Choose an object in the simulation to inspect its properties.</p></div>
+          <div class="property-row"><div class="property-label"><span>Mass</span><span class="property-value" id="massValue">1.00 M⊕</span></div><input type="range" id="massInput" min="1" max="100" value="24" aria-label="Body mass"></div>
+          <div class="property-row"><div class="property-label"><span>Radius</span><span class="property-value" id="radiusValue">1.00 R⊕</span></div><input type="range" id="radiusInput" min="3" max="38" value="12" aria-label="Body radius"></div>
+          <div class="property-row"><div class="property-label"><span>Surface temp.</span><span class="property-value" id="tempValue">288 K</span></div><input type="range" id="tempInput" min="30" max="1200" value="288" aria-label="Surface temperature"></div>
+          <div class="property-row"><div class="property-label"><span>Water coverage</span><span class="property-value" id="waterValue">71%</span></div><input type="range" id="waterInput" min="0" max="100" value="71" aria-label="Water coverage"></div>
+          <div class="property-row atmosphere-row"><div class="property-label"><span>Atmosphere</span><span class="property-value" id="atmoValue">1.00 atm</span></div><input type="range" id="atmoInput" min="0" max="100" value="20" aria-label="Atmosphere density"></div>
+          <div class="object-stats"><div><span>ORBITAL SPEED</span><b id="orbitalSpeed">29.8 <small>km/s</small></b></div><div><span>DISTANCE FROM STAR</span><b id="distanceValue">1.00 <small>AU</small></b></div></div>
+        </div>
+        <div class="panel-rule lower-rule"></div>
+        <div class="quick-add"><div class="quick-add-title"><span class="field-label">QUICK ADD</span><button id="moreBodies">ALL OBJECTS <span>↗</span></button></div><div class="body-options">
+          <button class="body-chip" data-body="planet"><span class="chip-orb planet-chip"></span><span>Planet</span></button><button class="body-chip" data-body="moon"><span class="chip-orb moon-chip"></span><span>Moon</span></button><button class="body-chip" data-body="star"><span class="chip-orb star-chip"></span><span>Star</span></button><button class="body-chip" data-body="blackhole"><span class="chip-orb hole-chip"></span><span>Black hole</span></button>
+        </div><button class="add-custom" id="addCustom"><span>＋</span> ADD CUSTOM BODY</button></div>
+      </aside>
+    </section>
+    <div class="mobile-overlay" id="mobileOverlay"></div>
+    <div class="modal-backdrop hidden" id="modalBackdrop"><section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose">×</button><span class="eyebrow">QUICK FIELD GUIDE</span><h2 id="modalTitle">A universe in your hands.</h2><p>Build a system, bend gravity, and see what happens. There are no rules out here.</p><div class="guide-grid"><div><kbd>Space</kbd><span>Pause / resume time</span></div><div><kbd>V</kbd><span>Select and inspect</span></div><div><kbd>A</kbd><span>Place a new body</span></div><div><kbd>F</kbd><span>Drag to apply force</span></div><div><kbd>L</kbd><span>Fire a heat laser</span></div><div><kbd>X</kbd><span>Explode selected body</span></div><div><kbd>Scroll</kbd><span>Zoom in / out</span></div><div><kbd>Drag space</kbd><span>Pan your view</span></div></div><button class="primary-button" id="gotIt">LET'S EXPLORE <span>→</span></button></section></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
