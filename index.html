@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b13">
+  <title>ORRERY — Universe Sandbox</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <canvas id="universe" aria-label="Interactive solar system simulation"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Orrery home"><span class="brand-mark"><i></i><b></b></span><span>ORRERY<small>UNIVERSE SANDBOX</small></span></a>
+      <div class="scene-title"><span class="live-dot"></span><div><strong id="sceneName">SOLAR SYSTEM</strong><small>SIMULATION RUNNING</small></div></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="helpBtn" title="Controls">?</button>
+        <button class="icon-btn" id="resetBtn" title="Reset simulation">↺</button>
+        <button class="share-btn" id="saveBtn"><span>↥</span> SAVE SCENE</button>
+      </div>
+    </header>
+
+    <section class="left-panel glass">
+      <div class="panel-kicker">YOUR UNIVERSE <span class="count-pill" id="bodyCount">9</span></div>
+      <div class="search-wrap"><span>⌕</span><input id="searchInput" placeholder="Find an object..." autocomplete="off"></div>
+      <div class="object-list" id="objectList"></div>
+      <div class="panel-divider"></div>
+      <div class="panel-kicker tools-kicker">CREATE OBJECT</div>
+      <div class="add-grid">
+        <button class="add-card" data-add="planet"><span class="add-icon planet-icon">●</span><span>Planet</span><small>ROCKY WORLD</small></button>
+        <button class="add-card" data-add="gas"><span class="add-icon gas-icon">◉</span><span>Gas giant</span><small>GAS GIANT</small></button>
+        <button class="add-card" data-add="star"><span class="add-icon star-icon">✦</span><span>Star</span><small>MAIN SEQUENCE</small></button>
+        <button class="add-card" data-add="blackhole"><span class="add-icon hole-icon">◉</span><span>Black hole</span><small>SINGULARITY</small></button>
+      </div>
+      <button class="wide-tool" id="randomBtn"><span>✧</span> Surprise me <kbd>R</kbd></button>
+      <button class="wide-tool" id="explodeBtn"><span>✳</span> Supernova <kbd>X</kbd></button>
+    </section>
+
+    <div class="view-controls glass">
+      <button class="view-btn active" data-view="orbit" title="Orbital view">◌</button>
+      <button class="view-btn" data-view="system" title="System overview">⊙</button>
+      <button class="view-btn" data-view="climate" title="Climate view">♧</button>
+      <div class="view-sep"></div>
+      <button class="view-btn" id="trailBtn" title="Toggle orbital trails">⌁</button>
+      <button class="view-btn" id="gridBtn" title="Toggle orbital grid">▦</button>
+    </div>
+
+    <section class="right-panel glass" id="inspector">
+      <div class="inspector-head"><div><div class="panel-kicker">OBJECT INSPECTOR</div><h2 id="objectName">Earth</h2><div class="object-type"><span class="type-dot" id="typeDot"></span><span id="objectType">TERRESTRIAL PLANET</span></div></div><button class="close-btn" id="deleteBtn" title="Remove object">×</button></div>
+      <div class="planet-preview" id="planetPreview"><div class="preview-glow" id="previewGlow"></div><div class="preview-planet" id="previewPlanet"></div><span class="preview-orbit orbit-a"></span><span class="preview-orbit orbit-b"></span></div>
+      <div class="stats-row"><div><small>MASS</small><strong id="massValue">1.00 <em>M⊕</em></strong></div><div><small>RADIUS</small><strong id="radiusValue">6,371 <em>km</em></strong></div><div><small>TEMP</small><strong id="tempValue">15 <em>°C</em></strong></div></div>
+      <div class="inspector-section"><div class="section-title">ORBITAL ELEMENTS <span>LIVE</span></div><div class="data-row"><span>Distance from star</span><b id="distanceValue">1.00 AU</b></div><div class="data-row"><span>Orbital velocity</span><b id="velocityValue">29.8 km/s</b></div><div class="data-row"><span>Orbital period</span><b id="periodValue">365 days</b></div></div>
+      <div class="inspector-section editable"><div class="section-title">WORLD PROPERTIES <span>EDIT</span></div><label class="range-label"><span>Mass</span><b id="massRangeLabel">1.0× Earth</b></label><input id="massRange" type="range" min="0.2" max="10" step="0.1" value="1"><label class="range-label"><span>Surface temperature</span><b id="temperatureRangeLabel">15°C</b></label><input id="temperatureRange" type="range" min="-200" max="800" step="1" value="15"><div class="atmo-row"><span>Atmosphere</span><button class="toggle on" id="atmosphereToggle"><i></i></button></div></div>
+      <button class="impact-btn" id="impactBtn"><span>✦</span> IMPACT WITH ASTEROID</button>
+    </section>
+
+    <div class="scale-label"><span class="scale-line"></span><div><b id="scaleValue">1 AU</b><small>ASTRONOMICAL UNIT</small></div></div>
+    <div class="sim-readout"><span class="readout-dot"></span><span id="simDate">JAN 01, 2025</span><i></i><span id="fpsReadout">60 FPS</span><i></i><span>PHYSICS <b>ON</b></span></div>
+
+    <footer class="timeline glass">
+      <button class="transport" id="rewindBtn" title="Reset time">↶</button>
+      <button class="play-btn" id="playBtn" title="Pause / play">Ⅱ</button>
+      <button class="transport" id="stepBtn" title="Step forward">↷</button>
+      <div class="time-divider"></div>
+      <div class="time-control"><div class="time-caption"><span>SIMULATION TIME</span><strong id="timeValue">1 day / sec</strong></div><input id="timeRange" type="range" min="0" max="8" value="3" step="1"><div class="range-ticks"><span>PAUSED</span><span>1×</span><span>1,000×</span><span>1M×</span></div></div>
+      <div class="timeline-date"><small>SIMULATED DATE</small><strong id="dateValue">JAN 01 <em>2025</em></strong></div>
+      <button class="timeline-menu" id="chartBtn" title="Open data chart">⌁</button>
+    </footer>
+    <div class="toast" id="toast"></div>
+    <div class="modal hidden" id="helpModal"><div class="modal-card"><button class="close-btn modal-close" id="closeHelp">×</button><div class="panel-kicker">QUICK GUIDE</div><h2>Explore the universe.</h2><p>Build a solar system, change worlds, and see gravity shape what happens next.</p><div class="shortcut"><span>Click a body</span><small>Inspect and edit it</small></div><div class="shortcut"><span>Drag empty space</span><small>Move around the system</small></div><div class="shortcut"><span>Scroll</span><small>Zoom in and out</small></div><div class="shortcut"><span>Space · R · X</span><small>Pause · Random world · Supernova</small></div><button class="primary-btn" id="gotItBtn">GOT IT</button></div></div>
+    <div class="modal hidden" id="chartModal"><div class="modal-card chart-card"><button class="close-btn modal-close" id="closeChart">×</button><div class="panel-kicker">SYSTEM DATA</div><h2>Orbital overview</h2><p>Current planetary distances and relative orbital paths.</p><div class="chart-bars" id="chartBars"></div><button class="primary-btn" id="chartDone">CLOSE</button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
